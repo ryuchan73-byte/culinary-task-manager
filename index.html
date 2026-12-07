@@ -223,7 +223,106 @@
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div id="app" class="max-w-7xl mx-auto px-3 sm:px-6 pb-12">
+  <!-- ======================================================== -->
+  <!-- AUTH GATE: 로그인 화면 (Supabase Auth / 로컬 체험 모드)    -->
+  <!-- ======================================================== -->
+  <section id="authGate" class="max-w-md mx-auto px-4 py-10 sm:py-16">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-lg overflow-hidden">
+      <div class="px-6 pt-6 pb-4 border-b border-[var(--border)] surface-subtle space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-base font-bold tracking-tight">표준화 실기과제 선정 관리</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">조리기능사(한식·양식·중식) 운영 로그인</p>
+            </div>
+          </div>
+          <span id="authModeBadge" class="text-xs px-2 py-0.5 rounded-full badge-warn font-semibold shrink-0">로컬 체험</span>
+        </div>
+      </div>
+
+      <form id="loginForm" class="p-6 space-y-4">
+        <div id="loginErrorBox" class="hidden rounded-lg p-3 text-xs badge-err"></div>
+
+        <div>
+          <label for="loginEmail" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">이메일 (아이디)</label>
+          <input id="loginEmail" type="email" autocomplete="username" required placeholder="admin@exam.kr" class="w-full text-xs sm:text-sm rounded-lg px-3 py-2.5" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="loginPassword" class="block text-xs font-semibold text-[var(--muted-foreground)]">비밀번호</label>
+            <button id="btnTogglePw" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">표시</button>
+          </div>
+          <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="비밀번호 입력" class="w-full text-xs sm:text-sm rounded-lg px-3 py-2.5" />
+        </div>
+
+        <button id="btnLoginSubmit" type="submit" class="btn-primary w-full text-xs sm:text-sm font-bold py-2.5 rounded-lg">
+          로그인
+        </button>
+
+        <!-- Local Trial Quick Accounts (hidden when Supabase is connected) -->
+        <div id="localDemoAccountsBox" class="pt-3 border-t border-[var(--card-border)] space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-[var(--muted-foreground)]">로컬 체험용 빠른 로그인 (2단계 역할)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="btnDemoAdmin" type="button" class="text-left p-2.5 rounded-lg border border-[var(--border)] surface-subtle hover:border-[var(--primary)] transition space-y-0.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">총괄 관리자</span>
+                <span class="text-xs px-1.5 py-0.2 rounded badge-primary font-semibold">ADMIN</span>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">전체 종목 · 규칙/기준정보 · 계정</div>
+            </button>
+            <button id="btnDemoSelector" type="button" class="text-left p-2.5 rounded-lg border border-[var(--border)] surface-subtle hover:border-[var(--primary)] transition space-y-0.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">과제 선정자</span>
+                <span class="text-xs px-1.5 py-0.2 rounded badge-ok font-semibold">SELECTOR</span>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">한식·양식 선정 전용 (규칙 읽기전용)</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Supabase Connection Settings (Option A) -->
+        <div class="pt-3 border-t border-[var(--card-border)] space-y-2.5">
+          <button id="btnToggleSupabaseConfig" type="button" class="w-full flex items-center justify-between text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            <span>Supabase 실운영 연결 설정 (방안 A)</span>
+            <span id="sbConfigChevron">열기 ▾</span>
+          </button>
+
+          <div id="supabaseConfigPanel" class="hidden space-y-2.5 pt-1">
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Supabase 프로젝트의 SQL Editor에서 <code class="px-1 py-0.5 rounded surface-subtle">supabase/schema.sql</code>을 실행한 뒤 URL과 Anon Key를 저장하세요.
+            </p>
+            <div>
+              <label for="sbUrlInput" class="block text-xs text-[var(--muted-foreground)] mb-1">Project URL</label>
+              <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full text-xs rounded-lg px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label for="sbAnonKeyInput" class="block text-xs text-[var(--muted-foreground)] mb-1">Anon Public Key</label>
+              <input id="sbAnonKeyInput" type="password" placeholder="eyJhbGciOi..." class="w-full text-xs rounded-lg px-2.5 py-1.5" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnSaveSupabaseConfig" type="button" class="btn-primary flex-1 text-xs font-semibold py-1.5 rounded-lg">연결 저장</button>
+              <button id="btnClearSupabaseConfig" type="button" class="btn-secondary text-xs px-2.5 py-1.5 rounded-lg">로컬 모드로</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <p class="text-center text-xs text-[var(--muted-foreground)] mt-4">인가된 내부 담당자 전용 · 30분 미사용 시 자동 로그아웃됩니다</p>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- MAIN APPLICATION (Shown after Login)                      -->
+  <!-- ======================================================== -->
+  <div id="app" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pb-12">
     <!-- Top Header -->
     <header class="sticky top-0 z-30 -mx-3 sm:-mx-6 px-3 sm:px-6 pt-3 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
       <div class="max-w-7xl mx-auto">
@@ -238,7 +337,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">표준화 실기과제 선정 관리</h1>
-                <span class="text-xs px-2 py-0.5 rounded-full badge-primary font-medium">조리기능사 (한식·양식·중식)</span>
+                <span id="headerSyncBadge" class="text-xs px-2 py-0.5 rounded-full badge-muted font-medium">로컬 체험</span>
               </div>
               <p class="text-xs text-[var(--muted-foreground)] truncate">종목 선택 → 2개 과제 조합 선택 → 시험일자·시험장 등록 및 인접/중복·재료산출 관리</p>
             </div>
@@ -249,10 +348,19 @@
               <option value="2026">2026년 운영</option>
               <option value="2027">2027년 운영</option>
             </select>
+            <button id="btnSyncCloud" type="button" class="hidden btn-secondary text-xs font-medium px-2.5 py-1.5 rounded-lg">동기화</button>
             <button id="btnOpenDataModal" type="button" class="btn-secondary text-xs font-medium px-2.5 py-1.5 rounded-lg flex items-center gap-1.5">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>시험장 · 과제 백업</span>
             </button>
+
+            <!-- Logged-in User Pill + Idle Timer + Logout -->
+            <div class="inline-flex items-center gap-2 pl-2.5 pr-1.5 py-1 rounded-lg border border-[var(--border)] surface-subtle text-xs">
+              <span id="headerRoleBadge" class="px-1.5 py-0.2 rounded font-semibold badge-primary">관리자</span>
+              <span id="headerUserName" class="font-semibold max-w-[90px] truncate">관리자</span>
+              <span id="idleTimerBadge" class="tabular-nums text-[var(--muted-foreground)]" title="30분 미사용 시 자동 로그아웃">30:00</span>
+              <button id="btnLogout" type="button" class="btn-secondary text-xs px-2 py-0.5 rounded">로그아웃</button>
+            </div>
           </div>
         </div>
 
@@ -270,6 +378,9 @@
           </button>
           <button id="tab-master" data-tab="master" data-active="false" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
             과제 · 재료 기준정보
+          </button>
+          <button id="tab-admin" data-tab="admin" data-active="false" class="hidden tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            계정 · 감사 로그
           </button>
         </nav>
       </div>
@@ -404,6 +515,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xs sm:text-sm font-bold">선정 규칙 설정</span>
+              <span id="rulesReadOnlyNotice" class="hidden text-xs px-2 py-0.5 rounded-full badge-muted">관리자 전용 (읽기 전용)</span>
               <span id="rulesCompactSummary" class="text-xs text-[var(--muted-foreground)]"></span>
             </div>
             <button id="btnToggleRulesPanel" type="button" class="btn-secondary text-xs px-2.5 py-1 rounded-md">규칙 설정 열기/접기</button>
@@ -684,7 +796,7 @@
             <div id="masterCuisineBtns" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--content)]"></div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div id="masterAdminButtons" class="flex flex-wrap items-center gap-2">
             <button id="btnAddTask" type="button" class="btn-primary text-xs font-semibold px-3 py-1.5 rounded-lg">+ 과제 추가</button>
             <button id="btnExportTasksCsvQuick" type="button" class="btn-secondary text-xs font-medium px-2.5 py-1.5 rounded-lg">과제·재료 CSV 저장</button>
             <label class="btn-secondary text-xs font-medium px-2.5 py-1.5 rounded-lg cursor-pointer">
@@ -692,6 +804,7 @@
               <input id="inputImportTasksQuick" type="file" accept=".csv,.json" class="hidden" />
             </label>
           </div>
+          <span id="masterReadOnlyNotice" class="hidden text-xs px-2.5 py-1 rounded-lg badge-muted">기준정보·재료 편집 및 백업 업로드는 관리자 전용입니다 (조회 전용)</span>
         </div>
 
         <!-- Master-Detail 2-Column Workspace -->
@@ -778,7 +891,7 @@
 
               <!-- Copy materials helper -->
               <div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex flex-wrap items-center gap-2">
+                <div id="copyMaterialsWrap" class="flex flex-wrap items-center gap-2">
                   <span class="text-[var(--muted-foreground)]">다른 과제 재료 가져오기:</span>
                   <select id="copyFromTaskSelect" aria-label="복사할 과제 선택" class="text-xs rounded-lg px-2 py-1 max-w-[200px]"></select>
                   <button id="btnCopyFromTask" type="button" class="btn-secondary text-xs px-2.5 py-1 rounded-lg">재료 추가 복사</button>
@@ -786,6 +899,111 @@
                 <span id="masterDetailTotalFoot" class="font-bold tabular-nums text-[var(--primary)]"></span>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- TAB 5: 관리자 전용 — 사용자 계정 · 권한 · 감사 로그       -->
+      <!-- ======================================================== -->
+      <section id="view-admin" class="hidden space-y-4">
+        <!-- Supabase Cloud Sync Banner (shown in Supabase mode) -->
+        <div id="adminCloudBanner" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="text-sm font-bold flex items-center gap-2">
+              <span>Supabase 클라우드 DB 연동됨</span>
+              <span class="text-xs px-2 py-0.5 rounded-full badge-ok font-semibold">실운영 모드</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">신규 계정은 Supabase Dashboard → Authentication → Users에서 추가하면 아래 목록에 자동 반영됩니다. DB가 비어 있으면 우측 버튼으로 표준 90과제와 샘플 일정을 한 번에 올릴 수 있습니다.</p>
+          </div>
+          <button id="btnSeedSupabaseDb" type="button" class="btn-primary text-xs font-semibold px-3 py-2 rounded-lg shrink-0">표준 90과제·일정 DB 초기 적재</button>
+        </div>
+
+        <!-- User Accounts & 2-Tier Role Management -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">사용자 계정 및 2단계 권한 관리 (관리자 / 선정자)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">선정자(SELECTOR)는 지정된 허용 종목의 과제 선정·분석·재료 산출만 가능하며, 규칙·기준정보는 관리자(ADMIN)만 변경할 수 있습니다</p>
+            </div>
+            <button id="btnRefreshAdminUsers" type="button" class="btn-secondary text-xs px-2.5 py-1.5 rounded-lg">목록 새로고침</button>
+          </div>
+
+          <!-- Local Mode Add Demo Account Bar -->
+          <div id="localAddUserForm" class="surface-subtle border border-[var(--card-border)] rounded-lg p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end text-xs">
+            <div class="sm:col-span-3">
+              <label for="newUserEmail" class="block text-[var(--muted-foreground)] mb-1">이메일 (로컬 계정 추가)</label>
+              <input id="newUserEmail" type="email" placeholder="user@exam.kr" class="w-full rounded-lg px-2.5 py-1.5" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="newUserName" class="block text-[var(--muted-foreground)] mb-1">이름</label>
+              <input id="newUserName" type="text" placeholder="김선정" class="w-full rounded-lg px-2.5 py-1.5" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="newUserPassword" class="block text-[var(--muted-foreground)] mb-1">초기 비밀번호</label>
+              <input id="newUserPassword" type="text" value="Select1234!" class="w-full rounded-lg px-2.5 py-1.5" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="newUserRole" class="block text-[var(--muted-foreground)] mb-1">역할</label>
+              <select id="newUserRole" class="w-full rounded-lg px-2 py-1.5">
+                <option value="SELECTOR">선정자 (SELECTOR)</option>
+                <option value="ADMIN">관리자 (ADMIN)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <button id="btnAddLocalUser" type="button" class="btn-primary w-full font-semibold py-1.5 rounded-lg">+ 로컬 계정 등록</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto -mx-4 sm:mx-0">
+            <table class="w-full text-left border-collapse min-w-[740px]">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                  <th class="py-2.5 px-3 font-semibold">이름 / 이메일</th>
+                  <th class="py-2.5 px-3 font-semibold">역할</th>
+                  <th class="py-2.5 px-3 font-semibold">허용 종목 (선정자 범위)</th>
+                  <th class="py-2.5 px-3 font-semibold">계정 상태</th>
+                  <th class="py-2.5 px-3 font-semibold">최근 로그인</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTableBody" class="divide-y divide-[var(--card-border)] text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Audit Logs -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">작업 감사 로그 (Audit Trail)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">로그인, 과제 선정·변경·삭제, 규칙·기준정보 수정, 백업 업로드 이력이 자동 기록됩니다</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="auditActionFilter" aria-label="작업 유형 필터" class="text-xs rounded-lg px-2.5 py-1.5">
+                <option value="all">전체 작업</option>
+                <option value="LOGIN">로그인/로그아웃</option>
+                <option value="EXAM">과제 일정 변경</option>
+                <option value="RULE">선정 규칙 변경</option>
+                <option value="TASK">기준정보/재료 변경</option>
+                <option value="USER">계정/권한 변경</option>
+              </select>
+              <input id="auditSearchInput" type="search" placeholder="작업자·내용 검색..." class="text-xs rounded-lg px-2.5 py-1.5 w-40" />
+              <button id="btnExportAuditCsv" type="button" class="btn-secondary text-xs px-2.5 py-1.5 rounded-lg">감사 로그 CSV</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto -mx-4 sm:mx-0">
+            <table class="w-full text-left border-collapse min-w-[700px]">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                  <th class="py-2 px-3 font-semibold">시각</th>
+                  <th class="py-2 px-3 font-semibold">작업자</th>
+                  <th class="py-2 px-3 font-semibold">유형</th>
+                  <th class="py-2 px-3 font-semibold">상세 내용</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogsTableBody" class="divide-y divide-[var(--card-border)] text-xs"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -926,6 +1144,18 @@
       'use strict';
 
       const STORAGE_KEY = 'culinary_std_task_manager_v2';
+      const SB_CONFIG_KEY = 'culinary_supabase_cfg_v1';
+      const AUTH_SESSION_KEY = 'culinary_auth_session_v1';
+      const LOCAL_USERS_KEY = 'culinary_local_users_v1';
+      const LOCAL_AUDIT_KEY = 'culinary_local_audit_v1';
+      const IDLE_TIMEOUT_SEC = 30 * 60; // 30분 미사용 자동 로그아웃
+
+      // GitHub Pages 배포 시 프로젝트 URL과 Anon Key를 여기에 직접 고정해 둘 수도 있습니다.
+      const SUPABASE_DEFAULT_CONFIG = {
+        url: '',
+        anonKey: ''
+      };
+
       const CUISINES = ['한식', '양식', '중식'];
       const CUISINE_META = {
         '한식': { full: '한식조리기능사', badgeCls: 'cuisine-han', desc: '한식 표준 30과제' },
@@ -941,6 +1171,409 @@
         '부산남부 국가자격시험장',
         '대구경북 조리시험장'
       ];
+
+      const DEFAULT_LOCAL_USERS = [
+        { id: 'local-admin', email: 'admin@exam.kr', password: 'Admin1234!', name: '총괄관리자', role: 'ADMIN', allowed_cuisines: ['한식', '양식', '중식'], status: 'ACTIVE', failed_count: 0, locked_until: 0, last_login_at: null },
+        { id: 'local-selector', email: 'selector@exam.kr', password: 'Select1234!', name: '김선정(한식·양식)', role: 'SELECTOR', allowed_cuisines: ['한식', '양식'], status: 'ACTIVE', failed_count: 0, locked_until: 0, last_login_at: null }
+      ];
+
+      const auth = {
+        sbUrl: SUPABASE_DEFAULT_CONFIG.url,
+        sbAnonKey: SUPABASE_DEFAULT_CONFIG.anonKey,
+        mode: 'local', // 'local' | 'supabase'
+        user: null,    // { id, email, name, role: 'ADMIN'|'SELECTOR', allowed_cuisines: [], status }
+        accessToken: null,
+        refreshToken: null,
+        localUsers: [],
+        cloudUsers: [],
+        auditLogs: [],
+        idleRemainingSec: IDLE_TIMEOUT_SEC,
+        idleTimerId: null
+      };
+
+      function loadSupabaseConfig() {
+        try {
+          const raw = localStorage.getItem(SB_CONFIG_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.url && p.anonKey) {
+              auth.sbUrl = p.url.replace(/\/+$/, '');
+              auth.sbAnonKey = p.anonKey.trim();
+            }
+          }
+        } catch (e) {}
+        auth.mode = (auth.sbUrl && auth.sbAnonKey) ? 'supabase' : 'local';
+      }
+
+      function saveSupabaseConfig(url, anonKey) {
+        auth.sbUrl = (url || '').trim().replace(/\/+$/, '');
+        auth.sbAnonKey = (anonKey || '').trim();
+        auth.mode = (auth.sbUrl && auth.sbAnonKey) ? 'supabase' : 'local';
+        try {
+          if (auth.mode === 'supabase') localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url: auth.sbUrl, anonKey: auth.sbAnonKey }));
+          else localStorage.removeItem(SB_CONFIG_KEY);
+        } catch (e) {}
+      }
+
+      function loadLocalAuthStore() {
+        try {
+          const rawU = localStorage.getItem(LOCAL_USERS_KEY);
+          auth.localUsers = rawU ? JSON.parse(rawU) : DEFAULT_LOCAL_USERS.map(u => ({ ...u, allowed_cuisines: [...u.allowed_cuisines] }));
+        } catch (e) {
+          auth.localUsers = DEFAULT_LOCAL_USERS.map(u => ({ ...u, allowed_cuisines: [...u.allowed_cuisines] }));
+        }
+        try {
+          const rawA = localStorage.getItem(LOCAL_AUDIT_KEY);
+          auth.auditLogs = rawA ? JSON.parse(rawA) : [];
+        } catch (e) {
+          auth.auditLogs = [];
+        }
+      }
+
+      function saveLocalAuthStore() {
+        try {
+          localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(auth.localUsers));
+          localStorage.setItem(LOCAL_AUDIT_KEY, JSON.stringify(auth.auditLogs.slice(0, 300)));
+        } catch (e) {}
+      }
+
+      function saveActiveSession() {
+        try {
+          if (!auth.user) {
+            localStorage.removeItem(AUTH_SESSION_KEY);
+            return;
+          }
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+            mode: auth.mode,
+            user: auth.user,
+            accessToken: auth.accessToken,
+            refreshToken: auth.refreshToken,
+            savedAt: Date.now()
+          }));
+        } catch (e) {}
+      }
+
+      function isAdmin() {
+        return Boolean(auth.user && auth.user.role === 'ADMIN');
+      }
+
+      function getAllowedCuisines() {
+        if (!auth.user) return [];
+        if (auth.user.role === 'ADMIN') return [...CUISINES];
+        return Array.isArray(auth.user.allowed_cuisines) && auth.user.allowed_cuisines.length
+          ? auth.user.allowed_cuisines.filter(c => CUISINES.includes(c))
+          : [];
+      }
+
+      function canAccessCuisine(c) {
+        return getAllowedCuisines().includes(c);
+      }
+
+      function ensureValidCuisineScope() {
+        const allowed = getAllowedCuisines();
+        if (!allowed.length) return;
+        if (!allowed.includes(state.form.cuisine)) {
+          state.form.cuisine = allowed[0];
+          state.form.taskA = null;
+          state.form.taskB = null;
+        }
+        if (!allowed.includes(state.filters.analyticsCuisine)) state.filters.analyticsCuisine = allowed[0];
+        if (!allowed.includes(state.filters.masterCuisine)) {
+          state.filters.masterCuisine = allowed[0];
+          state.filters.selectedMasterTaskId = (state.tasksByCuisine[allowed[0]] || [])[0]?.id || '';
+        }
+        if (state.filters.listCuisine !== 'all' && !allowed.includes(state.filters.listCuisine)) state.filters.listCuisine = 'all';
+        if (state.filters.matCuisine !== 'all' && !allowed.includes(state.filters.matCuisine)) state.filters.matCuisine = 'all';
+      }
+
+      // ---- Supabase Pure Fetch Client (Option A) ----
+      async function sbRequest(path, options = {}, retried = false) {
+        if (auth.mode !== 'supabase') throw new Error('Supabase 미연결');
+        const headers = Object.assign({
+          'apikey': auth.sbAnonKey,
+          'Content-Type': 'application/json'
+        }, options.headers || {});
+        if (auth.accessToken) headers['Authorization'] = `Bearer ${auth.accessToken}`;
+
+        const res = await fetch(`${auth.sbUrl}${path}`, {
+          method: options.method || 'GET',
+          headers,
+          body: options.body !== undefined ? JSON.stringify(options.body) : undefined
+        });
+
+        if (res.status === 401 && !retried && auth.refreshToken) {
+          const ok = await sbRefreshSession();
+          if (ok) return sbRequest(path, options, true);
+        }
+
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+        if (!res.ok) {
+          const msg = (data && (data.error_description || data.msg || data.message)) || `HTTP ${res.status}`;
+          throw new Error(msg);
+        }
+        return data;
+      }
+
+      async function sbRefreshSession() {
+        try {
+          const res = await fetch(`${auth.sbUrl}/auth/v1/token?grant_type=refresh_token`, {
+            method: 'POST',
+            headers: { 'apikey': auth.sbAnonKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh_token: auth.refreshToken })
+          });
+          if (!res.ok) return false;
+          const data = await res.json();
+          auth.accessToken = data.access_token;
+          auth.refreshToken = data.refresh_token;
+          saveActiveSession();
+          return true;
+        } catch (e) { return false; }
+      }
+
+      async function sbSignIn(email, password) {
+        const res = await fetch(`${auth.sbUrl}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: { 'apikey': auth.sbAnonKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error('이메일 또는 비밀번호가 올바르지 않습니다.');
+
+        auth.accessToken = data.access_token;
+        auth.refreshToken = data.refresh_token;
+        const uid = data.user?.id;
+        if (!uid) throw new Error('사용자 정보를 불러올 수 없습니다.');
+
+        const profiles = await sbRequest(`/rest/v1/user_profiles?id=eq.${encodeURIComponent(uid)}&select=*`);
+        const prof = Array.isArray(profiles) ? profiles[0] : null;
+        if (!prof) throw new Error('user_profiles 정보가 없습니다. supabase/schema.sql 실행 여부를 확인하세요.');
+        if (prof.status !== 'ACTIVE') {
+          auth.accessToken = null;
+          auth.refreshToken = null;
+          throw new Error('비활성화된 계정입니다. 관리자에게 문의하세요.');
+        }
+
+        auth.user = prof;
+        saveActiveSession();
+        sbRequest('/rest/v1/rpc/record_my_login', { method: 'POST', body: {} }).catch(() => {});
+        await sbLoadAllFromCloud();
+        logAudit('LOGIN', 'USER', prof.id, `${prof.name}(${prof.role}) Supabase 로그인`);
+      }
+
+      async function sbLoadAllFromCloud() {
+        if (auth.mode !== 'supabase' || !auth.accessToken) return;
+        const [settingsRows, taskRows, examRows] = await Promise.all([
+          sbRequest('/rest/v1/app_settings?id=eq.1&select=*'),
+          sbRequest('/rest/v1/standard_tasks?select=*&order=code.asc'),
+          sbRequest('/rest/v1/exam_schedules?select=*&order=exam_date.asc')
+        ]);
+
+        if (Array.isArray(settingsRows) && settingsRows[0]) {
+          const s = settingsRows[0];
+          state.year = s.year || state.year;
+          state.lossRate = typeof s.loss_rate === 'number' ? s.loss_rate : state.lossRate;
+          if (s.rules && typeof s.rules === 'object') state.rules = Object.assign({}, state.rules, s.rules);
+          if (Array.isArray(s.venues) && s.venues.length) state.venues = s.venues;
+        }
+
+        if (Array.isArray(taskRows) && taskRows.length > 0) {
+          const grouped = { '한식': [], '양식': [], '중식': [] };
+          taskRows.forEach(r => {
+            if (grouped[r.cuisine]) {
+              grouped[r.cuisine].push({
+                id: r.id, code: r.code, name: r.name, category: r.category,
+                duration: r.duration, difficulty: r.difficulty, active: r.active,
+                materials: Array.isArray(r.materials) ? r.materials : []
+              });
+            }
+          });
+          state.tasksByCuisine = grouped;
+        }
+
+        if (Array.isArray(examRows)) {
+          state.exams = examRows.map(r => ({
+            id: r.id, cuisine: r.cuisine, date: r.exam_date, venue: r.venue,
+            session: r.session, candidates: r.candidates, taskA: r.task_a, taskB: r.task_b, memo: r.memo || ''
+          }));
+        }
+
+        if (isAdmin()) {
+          const [uRows, aRows] = await Promise.all([
+            sbRequest('/rest/v1/user_profiles?select=*&order=created_at.asc').catch(() => []),
+            sbRequest('/rest/v1/audit_logs?select=*&order=created_at.desc&limit=200').catch(() => [])
+          ]);
+          if (Array.isArray(uRows)) auth.cloudUsers = uRows;
+          if (Array.isArray(aRows)) auth.auditLogs = aRows;
+        }
+        saveState();
+      }
+
+      async function sbSyncSettings() {
+        if (auth.mode !== 'supabase' || !isAdmin()) return;
+        try {
+          await sbRequest('/rest/v1/app_settings?id=eq.1', {
+            method: 'PATCH',
+            body: { year: state.year, loss_rate: state.lossRate, rules: state.rules, venues: state.venues, updated_by: auth.user.id, updated_at: new Date().toISOString() }
+          });
+        } catch (e) { showToast('클라우드 설정 저장 실패: ' + e.message, 'err'); }
+      }
+
+      async function sbUpsertExam(ex) {
+        if (auth.mode !== 'supabase' || !auth.user) return;
+        try {
+          await sbRequest('/rest/v1/exam_schedules', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates' },
+            body: {
+              id: ex.id, cuisine: ex.cuisine, exam_date: ex.date, venue: ex.venue,
+              session: ex.session || '1부(오전)', candidates: ex.candidates || 24,
+              task_a: ex.taskA || null, task_b: ex.taskB || null, memo: ex.memo || '',
+              created_by: auth.user.id, updated_by: auth.user.id, updated_at: new Date().toISOString()
+            }
+          });
+        } catch (e) { showToast('클라우드 일정 저장 실패: ' + e.message, 'err'); }
+      }
+
+      async function sbDeleteExam(examId) {
+        if (auth.mode !== 'supabase' || !auth.user) return;
+        try {
+          await sbRequest(`/rest/v1/exam_schedules?id=eq.${encodeURIComponent(examId)}`, { method: 'DELETE' });
+        } catch (e) { showToast('클라우드 일정 삭제 실패: ' + e.message, 'err'); }
+      }
+
+      async function sbUpsertTasks(cuisine, taskList) {
+        if (auth.mode !== 'supabase' || !isAdmin()) return;
+        const rows = (taskList || []).map(t => ({
+          id: t.id, cuisine, code: t.code, name: t.name, category: t.category,
+          duration: t.duration, difficulty: t.difficulty, active: t.active,
+          materials: t.materials || [], updated_by: auth.user.id, updated_at: new Date().toISOString()
+        }));
+        if (!rows.length) return;
+        try {
+          await sbRequest('/rest/v1/standard_tasks', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates' },
+            body: rows
+          });
+        } catch (e) { showToast('클라우드 과제 저장 실패: ' + e.message, 'err'); }
+      }
+
+      async function sbDeleteTask(taskId) {
+        if (auth.mode !== 'supabase' || !isAdmin()) return;
+        try {
+          await sbRequest(`/rest/v1/standard_tasks?id=eq.${encodeURIComponent(taskId)}`, { method: 'DELETE' });
+        } catch (e) { showToast('클라우드 과제 삭제 실패: ' + e.message, 'err'); }
+      }
+
+      async function sbSeedInitialData() {
+        if (auth.mode !== 'supabase' || !isAdmin()) return;
+        try {
+          await sbSyncSettings();
+          for (const c of CUISINES) {
+            await sbUpsertTasks(c, state.tasksByCuisine[c] || []);
+          }
+          const exRows = state.exams.map(ex => ({
+            id: ex.id, cuisine: ex.cuisine, exam_date: ex.date, venue: ex.venue,
+            session: ex.session || '1부(오전)', candidates: ex.candidates || 24,
+            task_a: ex.taskA || null, task_b: ex.taskB || null, memo: ex.memo || '',
+            created_by: auth.user.id, updated_by: auth.user.id, updated_at: new Date().toISOString()
+          }));
+          if (exRows.length) {
+            await sbRequest('/rest/v1/exam_schedules', {
+              method: 'POST',
+              headers: { 'Prefer': 'resolution=merge-duplicates' },
+              body: exRows
+            });
+          }
+          logAudit('IMPORT_TASKS', 'TASK', 'SEED', `표준 90과제 및 ${exRows.length}건 일정 DB 초기 적재`);
+          showToast('표준 90과제와 샘플 일정이 Supabase DB에 적재되었습니다.', 'ok');
+        } catch (e) {
+          showToast('DB 초기 적재 오류: ' + e.message, 'err');
+        }
+      }
+
+      function logAudit(action, targetType, targetId, summary) {
+        if (!auth.user) return;
+        const entry = {
+          id: Date.now(),
+          user_id: auth.user.id,
+          user_email: auth.user.email,
+          user_name: auth.user.name,
+          user_role: auth.user.role,
+          action,
+          target_type: targetType,
+          target_id: String(targetId || ''),
+          summary,
+          created_at: new Date().toISOString()
+        };
+        auth.auditLogs.unshift(entry);
+        if (auth.auditLogs.length > 300) auth.auditLogs.length = 300;
+        if (auth.mode === 'supabase') {
+          sbRequest('/rest/v1/audit_logs', {
+            method: 'POST',
+            body: {
+              user_id: auth.user.id, user_email: auth.user.email, user_name: auth.user.name,
+              user_role: auth.user.role, action, target_type: targetType,
+              target_id: String(targetId || ''), summary
+            }
+          }).catch(() => {});
+        } else {
+          saveLocalAuthStore();
+        }
+      }
+
+      // ---- 30-Minute Idle Auto-Logout Timer ----
+      function resetIdleTimer() {
+        auth.idleRemainingSec = IDLE_TIMEOUT_SEC;
+        updateIdleTimerDisplay();
+      }
+
+      function updateIdleTimerDisplay() {
+        const el = document.getElementById('idleTimerBadge');
+        if (!el) return;
+        const m = String(Math.floor(auth.idleRemainingSec / 60)).padStart(2, '0');
+        const s = String(auth.idleRemainingSec % 60).padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+      }
+
+      function startIdleTimer() {
+        stopIdleTimer();
+        resetIdleTimer();
+        auth.idleTimerId = setInterval(() => {
+          if (!auth.user) return;
+          auth.idleRemainingSec--;
+          updateIdleTimerDisplay();
+          if (auth.idleRemainingSec <= 0) {
+            performLogout('30분 이상 활동이 없어 보안상 자동 로그아웃되었습니다.');
+          }
+        }, 1000);
+      }
+
+      function stopIdleTimer() {
+        if (auth.idleTimerId) {
+          clearInterval(auth.idleTimerId);
+          auth.idleTimerId = null;
+        }
+      }
+
+      function performLogout(reasonMsg = '로그아웃되었습니다.') {
+        if (auth.user) logAudit('LOGOUT', 'USER', auth.user.id, `${auth.user.name} 로그아웃`);
+        if (auth.mode === 'supabase' && auth.accessToken) {
+          fetch(`${auth.sbUrl}/auth/v1/logout`, {
+            method: 'POST',
+            headers: { 'apikey': auth.sbAnonKey, 'Authorization': `Bearer ${auth.accessToken}` }
+          }).catch(() => {});
+        }
+        stopIdleTimer();
+        auth.user = null;
+        auth.accessToken = null;
+        auth.refreshToken = null;
+        saveActiveSession();
+        renderAuthGate();
+        showToast(reasonMsg, 'warn');
+      }
 
       // ============================================================
       // 1. STANDARD 30 TASKS PER CUISINE (한식 / 양식 / 중식)
@@ -1659,10 +2292,58 @@
       }
 
       // ============================================================
-      // 6. RENDERING
+      // 6. AUTH UI, RBAC & RENDERING
       // ============================================================
+      function renderAuthGate() {
+        const isLoggedIn = Boolean(auth.user);
+        document.getElementById('authGate').classList.toggle('hidden', isLoggedIn);
+        document.getElementById('app').classList.toggle('hidden', !isLoggedIn);
+
+        const isSb = auth.mode === 'supabase';
+        const modeBadge = document.getElementById('authModeBadge');
+        modeBadge.textContent = isSb ? 'Supabase 실운영' : '로컬 체험';
+        modeBadge.className = `text-xs px-2 py-0.5 rounded-full font-semibold shrink-0 ${isSb ? 'badge-ok' : 'badge-warn'}`;
+        document.getElementById('localDemoAccountsBox').classList.toggle('hidden', isSb);
+
+        document.getElementById('sbUrlInput').value = auth.sbUrl || '';
+        document.getElementById('sbAnonKeyInput').value = auth.sbAnonKey || '';
+      }
+
+      function applyRoleUI() {
+        if (!auth.user) return;
+        const admin = isAdmin();
+        const isSb = auth.mode === 'supabase';
+
+        const syncBadge = document.getElementById('headerSyncBadge');
+        syncBadge.textContent = isSb ? 'Supabase 동기화' : '로컬 체험 모드';
+        syncBadge.className = `text-xs px-2 py-0.5 rounded-full font-medium ${isSb ? 'badge-ok' : 'badge-warn'}`;
+
+        document.getElementById('btnSyncCloud').classList.toggle('hidden', !isSb);
+        document.getElementById('btnOpenDataModal').classList.toggle('hidden', !admin);
+        document.getElementById('tab-admin').classList.toggle('hidden', !admin);
+
+        const roleBadge = document.getElementById('headerRoleBadge');
+        roleBadge.textContent = admin ? '관리자' : '선정자';
+        roleBadge.className = `px-1.5 py-0.2 rounded font-semibold ${admin ? 'badge-primary' : 'badge-ok'}`;
+        document.getElementById('headerUserName').textContent = auth.user.name || auth.user.email;
+
+        // If selector somehow on admin tab, redirect to input
+        if (!admin && state.activeTab === 'admin') {
+          state.activeTab = 'input';
+          document.querySelectorAll('.tab-btn').forEach(b => b.dataset.active = (b.dataset.tab === 'input') ? 'true' : 'false');
+          ['input', 'analytics', 'materials', 'master', 'admin'].forEach(t => document.getElementById('view-' + t).classList.toggle('hidden', t !== 'input'));
+        }
+      }
+
       function renderAll() {
+        renderAuthGate();
+        if (!auth.user) return;
+
+        ensureValidCuisineScope();
+        applyRoleUI();
+
         document.getElementById('yearSelect').value = String(state.year);
+        document.getElementById('yearSelect').disabled = !isAdmin();
         syncRuleControls();
         renderKPIs();
 
@@ -1670,18 +2351,28 @@
         else if (state.activeTab === 'analytics') renderAnalyticsTab();
         else if (state.activeTab === 'materials') renderMaterialsTab();
         else if (state.activeTab === 'master') renderMasterTab();
+        else if (state.activeTab === 'admin' && isAdmin()) renderAdminTab();
       }
 
       function syncRuleControls() {
+        const admin = isAdmin();
+        document.getElementById('rulesReadOnlyNotice').classList.toggle('hidden', admin);
+
         document.getElementById('ruleCooldown').value = state.rules.cooldown;
+        document.getElementById('ruleCooldown').disabled = !admin;
         document.getElementById('ruleCooldownVal').textContent = state.rules.cooldown === 0 ? '제한없음' : `${state.rules.cooldown}회차`;
         document.getElementById('ruleCooldownScope').value = state.rules.cooldownScope;
+        document.getElementById('ruleCooldownScope').disabled = !admin;
         document.getElementById('ruleMaxMinutes').value = state.rules.maxMinutes;
+        document.getElementById('ruleMaxMinutes').disabled = !admin;
 
         const setSw = (id, on) => {
           const el = document.getElementById(id);
           el.dataset.on = on ? 'true' : 'false';
           el.setAttribute('aria-checked', on ? 'true' : 'false');
+          el.disabled = !admin;
+          el.style.opacity = admin ? '1' : '0.55';
+          el.style.cursor = admin ? 'pointer' : 'not-allowed';
         };
         setSw('ruleUniquePair', state.rules.uniquePair);
         setSw('ruleDiffCategory', state.rules.diffCategory);
@@ -1693,9 +2384,11 @@
       }
 
       function renderKPIs() {
+        const allowed = getAllowedCuisines();
+        const visibleExams = state.exams.filter(ex => allowed.includes(ex.cuisine));
         const validations = validateAllExams();
         let violCount = 0;
-        validations.forEach(v => { if (v.status !== 'ok') violCount++; });
+        visibleExams.forEach(ex => { if (validations.get(ex.id)?.status !== 'ok') violCount++; });
 
         const pill = document.getElementById('navViolationPill');
         pill.textContent = String(violCount);
@@ -1703,19 +2396,19 @@
 
         const countsByC = { '한식': 0, '양식': 0, '중식': 0 };
         const activeVenues = new Set();
-        state.exams.forEach(ex => {
+        visibleExams.forEach(ex => {
           if (countsByC[ex.cuisine] !== undefined) countsByC[ex.cuisine]++;
           if (ex.venue) activeVenues.add(ex.venue);
         });
 
-        const mat = computeMaterials(state.exams, state.lossRate);
+        const mat = computeMaterials(visibleExams, state.lossRate);
         const curDist = computeDistributionStats(state.form.cuisine);
 
         const cards = [
           {
-            label: '연간 등록 시험일정',
-            value: `${state.exams.length}건`,
-            sub: `한식 ${countsByC['한식']} · 양식 ${countsByC['양식']} · 중식 ${countsByC['중식']}`,
+            label: isAdmin() ? '연간 등록 시험일정' : `담당 종목 시험일정 (${allowed.join('·')})`,
+            value: `${visibleExams.length}건`,
+            sub: allowed.map(c => `${c} ${countsByC[c]}`).join(' · '),
             badge: `<span class="text-xs px-1.5 py-0.5 rounded badge-primary">${activeVenues.size}개 시험장</span>`
           },
           {
@@ -1728,8 +2421,8 @@
           },
           {
             label: '선정 규칙 준수 현황',
-            value: `${state.exams.length - violCount}/${state.exams.length}건`,
-            sub: violCount === 0 ? '모든 종목·시험장 규칙 적합' : `규칙 위반 ${violCount}건 보정 필요`,
+            value: `${visibleExams.length - violCount}/${visibleExams.length}건`,
+            sub: violCount === 0 ? '모든 담당 일정 규칙 적합' : `규칙 위반 ${violCount}건 보정 필요`,
             badge: violCount === 0
               ? `<span class="text-xs px-1.5 py-0.5 rounded badge-ok">위반 0건</span>`
               : `<span class="text-xs px-1.5 py-0.5 rounded badge-err">위반 ${violCount}건</span>`
@@ -1738,7 +2431,7 @@
             label: `연간 예상 재료비 (여유 ${state.lossRate}%)`,
             value: formatKRW(mat.grandTotal),
             sub: `총 응시 ${mat.totalCandidates.toLocaleString('ko-KR')}명 · ${mat.items.length}개 품목`,
-            badge: `<span class="text-xs px-1.5 py-0.5 rounded badge-muted">3종목 합산</span>`
+            badge: `<span class="text-xs px-1.5 py-0.5 rounded badge-muted">${allowed.length}종목 합산</span>`
           }
         ];
 
@@ -1767,21 +2460,25 @@
         document.getElementById('btnSubmitExamEntry').textContent = isEditing ? '수정 내용 저장' : '선정 일정 등록';
         document.getElementById('btnCancelEditEntry').classList.toggle('hidden', !isEditing);
 
-        // Step 1: Cuisine selector buttons
+        // Step 1: Cuisine selector buttons (respects selector allowed_cuisines)
         const countsByC = { '한식': 0, '양식': 0, '중식': 0 };
         state.exams.forEach(ex => { if (countsByC[ex.cuisine] !== undefined) countsByC[ex.cuisine]++; });
 
         document.getElementById('cuisineSelectorGroup').innerHTML = CUISINES.map(c => {
+          const allowed = canAccessCuisine(c);
           const selected = state.form.cuisine === c;
           const meta = CUISINE_META[c];
           const taskCnt = (state.tasksByCuisine[c] || []).filter(t => t.active).length;
           return `
-            <button type="button" data-pick-cuisine="${c}" class="text-left p-3 rounded-xl border transition ${selected ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] shadow-sm' : 'border-[var(--border)] surface-subtle hover:border-[var(--primary)]'}">
+            <button type="button" ${allowed ? `data-pick-cuisine="${c}"` : 'disabled'} class="text-left p-3 rounded-xl border transition ${!allowed ? 'opacity-45 cursor-not-allowed border-dashed border-[var(--border)]' : (selected ? 'border-[var(--primary)] bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] shadow-sm' : 'border-[var(--border)] surface-subtle hover:border-[var(--primary)]')}">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs sm:text-sm font-bold">${meta.full}</span>
-                <span class="text-xs px-1.5 py-0.5 rounded font-semibold ${meta.badgeCls}">${c}</span>
+                ${allowed
+                  ? `<span class="text-xs px-1.5 py-0.5 rounded font-semibold ${meta.badgeCls}">${c}</span>`
+                  : `<span class="text-xs px-1.5 py-0.5 rounded badge-muted">권한없음</span>`
+                }
               </div>
-              <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">활성 ${taskCnt}과제 · 등록 ${countsByC[c]}건</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">${allowed ? `활성 ${taskCnt}과제 · 등록 ${countsByC[c]}건` : '관리자에게 종목 권한 요청'}</div>
             </button>
           `;
         }).join('');
@@ -1958,6 +2655,7 @@
         const vals = validateAllExams();
         const q = (state.filters.listSearch || '').trim().toLowerCase();
         return sorted.map(ex => ({ ex, val: vals.get(ex.id) })).filter(({ ex, val }) => {
+          if (!canAccessCuisine(ex.cuisine)) return false;
           if (state.filters.listCuisine !== 'all' && ex.cuisine !== state.filters.listCuisine) return false;
           if (state.filters.listVenue !== 'all' && ex.venue !== state.filters.listVenue) return false;
           if (state.filters.listMonth !== 'all' && Number(ex.date.slice(5, 7)) !== Number(state.filters.listMonth)) return false;
@@ -2103,8 +2801,9 @@
       function renderAnalyticsTab() {
         const cuisine = state.filters.analyticsCuisine;
         const venues = getAllVenuesInUse();
+        const allowed = getAllowedCuisines();
 
-        document.getElementById('analyticsCuisineBtns').innerHTML = CUISINES.map(c => `
+        document.getElementById('analyticsCuisineBtns').innerHTML = allowed.map(c => `
           <button type="button" data-analytics-cuisine="${c}" class="text-xs px-2.5 py-1 rounded-md ${c === cuisine ? 'btn-primary font-semibold' : 'text-[var(--muted-foreground)]'}">${c}</button>
         `).join('');
 
@@ -2292,9 +2991,11 @@
         document.getElementById('matSearchInput').value = state.filters.matSearch;
         document.getElementById('matLossRate').value = state.lossRate;
         document.getElementById('matLossRateVal').textContent = state.lossRate + '%';
+        document.getElementById('btnJumpToTaskMaterials').textContent = isAdmin() ? '과제별 재료 입력' : '과제별 재료 조회';
 
         const subset = filterExamsByPeriod(
           sortExams(state.exams.filter(ex =>
+            canAccessCuisine(ex.cuisine) &&
             (state.filters.matCuisine === 'all' || ex.cuisine === state.filters.matCuisine) &&
             (vSel.value === 'all' || ex.venue === vSel.value)
           )),
@@ -2454,8 +3155,14 @@
       }
 
       function renderMasterTab() {
+        const admin = isAdmin();
+        const allowed = getAllowedCuisines();
         const cuisine = state.filters.masterCuisine;
-        document.getElementById('masterCuisineBtns').innerHTML = CUISINES.map(c => `
+
+        document.getElementById('masterAdminButtons').classList.toggle('hidden', !admin);
+        document.getElementById('masterReadOnlyNotice').classList.toggle('hidden', admin);
+
+        document.getElementById('masterCuisineBtns').innerHTML = allowed.map(c => `
           <button type="button" data-master-cuisine="${c}" class="text-xs px-2.5 py-1 rounded-md ${c === cuisine ? 'btn-primary font-semibold' : 'text-[var(--muted-foreground)]'}">${c} (${(state.tasksByCuisine[c] || []).length})</button>
         `).join('');
 
@@ -2496,7 +3203,10 @@
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <button data-action="toggle-task-active" data-id="${t.id}" type="button" title="선정풀 포함 여부" role="switch" aria-checked="${t.active}" data-on="${t.active}" class="switch-track"><span class="switch-thumb"></span></button>
+                    ${admin
+                      ? `<button data-action="toggle-task-active" data-id="${t.id}" type="button" title="선정풀 포함 여부" role="switch" aria-checked="${t.active}" data-on="${t.active}" class="switch-track"><span class="switch-thumb"></span></button>`
+                      : `<span class="text-xs px-1.5 py-0.5 rounded ${t.active ? 'badge-ok' : 'badge-muted'}">${t.active ? '활성' : '비활성'}</span>`
+                    }
                   </div>
                 </div>
               `;
@@ -2507,10 +3217,12 @@
       }
 
       function renderMasterDetailPanel() {
+        const admin = isAdmin();
         const cuisine = state.filters.masterCuisine;
         const task = getSelectedMasterTask();
         const headerEl = document.getElementById('masterDetailHeader');
         const quickWrap = document.getElementById('masterQuickAddWrap');
+        const copyWrap = document.getElementById('copyMaterialsWrap');
         const bodyEl = document.getElementById('masterDetailMatBody');
         const footEl = document.getElementById('masterDetailTotalFoot');
         const copySel = document.getElementById('copyFromTaskSelect');
@@ -2520,15 +3232,18 @@
         document.getElementById('allIngredientsDatalist').innerHTML = Array.from(knownMap.keys()).sort().map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
 
         if (!task) {
-          headerEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">왼쪽 목록에서 과제를 선택하거나 "+ 과제 추가"로 새 과제를 만들어 주세요.</div>`;
+          headerEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">왼쪽 목록에서 과제를 선택해 주세요.</div>`;
           quickWrap.classList.add('hidden');
+          copyWrap.classList.add('hidden');
           bodyEl.innerHTML = '';
           footEl.textContent = '';
           copySel.innerHTML = '';
           return;
         }
 
-        quickWrap.classList.remove('hidden');
+        quickWrap.classList.toggle('hidden', !admin);
+        copyWrap.classList.toggle('hidden', !admin);
+
         const unitCost = getTaskUnitCost(task);
         const mats = Array.isArray(task.materials) ? task.materials : (task.materials = []);
 
@@ -2544,13 +3259,26 @@
                 조리시간 ${task.duration}분 · 난이도 ${task.difficulty} · 등록 재료 <strong>${mats.length}개</strong> · 1인 합계 <strong class="text-[var(--primary)]">${formatKRW(unitCost)}</strong>
               </div>
             </div>
-            <button data-action="edit-task" data-id="${task.id}" type="button" class="btn-secondary text-xs font-medium px-2.5 py-1.5 rounded-lg shrink-0">과제 기본정보 수정</button>
+            ${admin ? `<button data-action="edit-task" data-id="${task.id}" type="button" class="btn-secondary text-xs font-medium px-2.5 py-1.5 rounded-lg shrink-0">과제 기본정보 수정</button>` : ''}
           </div>
         `;
 
         bodyEl.innerHTML = mats.length
           ? mats.map((m, idx) => {
               const sub = Math.round((Number(m.qty) || 0) * (Number(m.unitPrice) || 0));
+              if (!admin) {
+                return `
+                  <tr class="row-hover">
+                    <td class="py-2 px-2.5 font-medium">${escapeHtml(m.name)}</td>
+                    <td class="py-2 px-2"><span class="px-2 py-0.5 rounded badge-muted">${escapeHtml(m.cat)}</span></td>
+                    <td class="py-2 px-2 text-right tabular-nums">${formatQty(m.qty)}</td>
+                    <td class="py-2 px-2 text-center">${escapeHtml(m.unit)}</td>
+                    <td class="py-2 px-2 text-right tabular-nums">${Number(m.unitPrice).toLocaleString('ko-KR')}원</td>
+                    <td class="py-2 px-2 text-right tabular-nums font-semibold">${formatKRW(sub)}</td>
+                    <td class="py-2 px-2 text-center text-[var(--muted-foreground)]">-</td>
+                  </tr>
+                `;
+              }
               return `
                 <tr class="row-hover" data-mat-idx="${idx}">
                   <td class="py-1.5 px-2">
@@ -2579,15 +3307,15 @@
                 </tr>
               `;
             }).join('')
-          : `<tr><td colspan="7" class="py-8 text-center text-xs text-[var(--muted-foreground)]">아직 등록된 재료가 없습니다. 위 입력란에서 이 과제의 1인 소요 재료를 추가해 주세요.</td></tr>`;
+          : `<tr><td colspan="7" class="py-8 text-center text-xs text-[var(--muted-foreground)]">등록된 재료가 없습니다.</td></tr>`;
 
-        // Copy-from dropdown (all other tasks in same cuisine)
         const peers = (state.tasksByCuisine[cuisine] || []).filter(x => x.id !== task.id);
         copySel.innerHTML = peers.map(p => `<option value="${p.id}">${escapeHtml(p.code)}. ${escapeHtml(p.name)} (${(p.materials || []).length}개)</option>`).join('');
         footEl.textContent = `1인 재료비 합계: ${formatKRW(unitCost)}`;
       }
 
       function quickAddMaterialToSelectedTask() {
+        if (!isAdmin()) { showToast('재료 편집은 관리자 권한이 필요합니다.', 'err'); return; }
         const task = getSelectedMasterTask();
         if (!task) { showToast('먼저 왼쪽에서 과제를 선택해 주세요.', 'err'); return; }
         const name = document.getElementById('qmName').value.trim();
@@ -2600,6 +3328,8 @@
         if (!Array.isArray(task.materials)) task.materials = [];
         task.materials.push({ name, cat, qty, unit, unitPrice });
         saveState();
+        sbUpsertTasks(state.filters.masterCuisine, [task]);
+        logAudit('UPDATE_MATERIAL', 'TASK', task.id, `[${state.filters.masterCuisine}] ${task.name}에 재료 "${name}"(${qty}${unit}) 추가`);
 
         document.getElementById('qmName').value = '';
         document.getElementById('qmName').focus();
@@ -2609,6 +3339,7 @@
       }
 
       function copyMaterialsFromAnotherTask() {
+        if (!isAdmin()) { showToast('재료 편집은 관리자 권한이 필요합니다.', 'err'); return; }
         const task = getSelectedMasterTask();
         const srcId = document.getElementById('copyFromTaskSelect').value;
         if (!task || !srcId) return;
@@ -2626,9 +3357,114 @@
           }
         });
         saveState();
+        sbUpsertTasks(state.filters.masterCuisine, [task]);
+        logAudit('UPDATE_MATERIAL', 'TASK', task.id, `${src.name}에서 ${task.name}으로 재료 ${added}건 복사`);
         renderKPIs();
         renderMasterTab();
         showToast(`"${src.name}"에서 중복 제외 ${added}개 재료를 복사했습니다.`, 'ok');
+      }
+
+      // ---- TAB 5: ADMIN ACCOUNTS & AUDIT LOGS ----
+      function formatDateTimeKo(iso) {
+        if (!iso) return '-';
+        try {
+          const d = new Date(iso);
+          const y = d.getFullYear();
+          const mo = String(d.getMonth() + 1).padStart(2, '0');
+          const da = String(d.getDate()).padStart(2, '0');
+          const h = String(d.getHours()).padStart(2, '0');
+          const mi = String(d.getMinutes()).padStart(2, '0');
+          return `${y}-${mo}-${da} ${h}:${mi}`;
+        } catch (e) { return String(iso); }
+      }
+
+      function renderAdminTab() {
+        if (!isAdmin()) return;
+        const isSb = auth.mode === 'supabase';
+        document.getElementById('adminCloudBanner').classList.toggle('hidden', !isSb);
+        document.getElementById('localAddUserForm').classList.toggle('hidden', isSb);
+
+        const users = isSb ? auth.cloudUsers : auth.localUsers;
+        const uTbody = document.getElementById('adminUsersTableBody');
+        uTbody.innerHTML = users.length
+          ? users.map(u => {
+              const isSelf = auth.user && u.id === auth.user.id;
+              const isRoleAdmin = u.role === 'ADMIN';
+              const allowed = Array.isArray(u.allowed_cuisines) ? u.allowed_cuisines : CUISINES;
+              return `
+                <tr class="row-hover" data-user-row="${escapeHtml(u.id)}">
+                  <td class="py-2.5 px-3">
+                    <div class="font-semibold">${escapeHtml(u.name || '-')} ${isSelf ? '<span class="text-xs px-1.5 py-0.2 rounded badge-primary ml-1">나</span>' : ''}</div>
+                    <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(u.email)}</div>
+                  </td>
+                  <td class="py-2.5 px-3">
+                    <select data-user-role="${escapeHtml(u.id)}" ${isSelf ? 'disabled' : ''} class="text-xs rounded px-2 py-1">
+                      <option value="ADMIN" ${u.role === 'ADMIN' ? 'selected' : ''}>관리자 (ADMIN)</option>
+                      <option value="SELECTOR" ${u.role === 'SELECTOR' ? 'selected' : ''}>선정자 (SELECTOR)</option>
+                    </select>
+                  </td>
+                  <td class="py-2.5 px-3">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                      ${CUISINES.map(c => `
+                        <label class="inline-flex items-center gap-1 ${isRoleAdmin ? 'opacity-50' : 'cursor-pointer'}">
+                          <input type="checkbox" data-user-cuisine="${escapeHtml(u.id)}" value="${c}" ${isRoleAdmin || allowed.includes(c) ? 'checked' : ''} ${isRoleAdmin ? 'disabled' : ''} class="accent-[var(--primary)]" />
+                          <span>${c}</span>
+                        </label>
+                      `).join('')}
+                    </div>
+                  </td>
+                  <td class="py-2.5 px-3">
+                    <select data-user-status="${escapeHtml(u.id)}" ${isSelf ? 'disabled' : ''} class="text-xs rounded px-2 py-1">
+                      <option value="ACTIVE" ${u.status === 'ACTIVE' ? 'selected' : ''}>활성 (ACTIVE)</option>
+                      <option value="DISABLED" ${u.status === 'DISABLED' ? 'selected' : ''}>비활성 (DISABLED)</option>
+                    </select>
+                  </td>
+                  <td class="py-2.5 px-3 text-[var(--muted-foreground)] tabular-nums">${formatDateTimeKo(u.last_login_at)}</td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="5" class="py-8 text-center text-xs text-[var(--muted-foreground)]">등록된 계정이 없습니다.</td></tr>`;
+
+        renderAuditLogsTable();
+      }
+
+      function renderAuditLogsTable() {
+        const actF = document.getElementById('auditActionFilter').value;
+        const q = (document.getElementById('auditSearchInput').value || '').trim().toLowerCase();
+        const filtered = (auth.auditLogs || []).filter(log => {
+          if (actF !== 'all') {
+            if (actF === 'LOGIN' && !['LOGIN', 'LOGOUT'].includes(log.action)) return false;
+            if (actF === 'EXAM' && log.target_type !== 'EXAM') return false;
+            if (actF === 'RULE' && log.target_type !== 'RULE') return false;
+            if (actF === 'TASK' && log.target_type !== 'TASK') return false;
+            if (actF === 'USER' && log.target_type !== 'USER') return false;
+          }
+          if (q && !`${log.user_name} ${log.user_email} ${log.action} ${log.summary}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        document.getElementById('auditLogsTableBody').innerHTML = filtered.length
+          ? filtered.slice(0, 100).map(l => `
+              <tr class="row-hover">
+                <td class="py-2 px-3 tabular-nums whitespace-nowrap text-[var(--muted-foreground)]">${formatDateTimeKo(l.created_at)}</td>
+                <td class="py-2 px-3 whitespace-nowrap">
+                  <span class="font-semibold">${escapeHtml(l.user_name || l.user_email)}</span>
+                  <span class="text-xs px-1.5 py-0.2 rounded ml-1 ${l.user_role === 'ADMIN' ? 'badge-primary' : 'badge-ok'}">${l.user_role === 'ADMIN' ? '관리자' : '선정자'}</span>
+                </td>
+                <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded badge-muted font-medium">${escapeHtml(l.action)}</span></td>
+                <td class="py-2 px-3">${escapeHtml(l.summary)}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="4" class="py-8 text-center text-xs text-[var(--muted-foreground)]">기록된 감사 로그가 없습니다.</td></tr>`;
+      }
+
+      function exportAuditCsv() {
+        const header = ['시각', '작업자', '이메일', '역할', '작업유형', '대상', '상세내용'];
+        const lines = [header.map(csvCell).join(',')];
+        (auth.auditLogs || []).forEach(l => {
+          lines.push([formatDateTimeKo(l.created_at), l.user_name, l.user_email, l.user_role, l.action, l.target_type, l.summary].map(csvCell).join(','));
+        });
+        downloadTextFile(`조리기능사_감사로그_${state.year}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
       }
 
       // ============================================================
@@ -2654,6 +3490,10 @@
 
       function submitInputForm() {
         const cuisine = state.form.cuisine;
+        if (!canAccessCuisine(cuisine)) {
+          showToast(`${cuisine} 종목에 대한 선정 권한이 없습니다.`, 'err');
+          return;
+        }
         const date = document.getElementById('inExamDate').value;
         const venue = document.getElementById('inExamVenue').value.trim();
         const session = document.getElementById('inExamSession').value.trim() || '1부(오전)';
@@ -2673,10 +3513,14 @@
           return;
         }
 
-        // Remember newly typed venue automatically
         if (!state.venues.includes(venue)) {
           state.venues.push(venue);
+          sbSyncSettings();
         }
+
+        const tm = getTaskMap(cuisine);
+        const tAName = tm.get(state.form.taskA)?.name || state.form.taskA;
+        const tBName = tm.get(state.form.taskB)?.name || state.form.taskB;
 
         if (state.form.editingId) {
           const ex = state.exams.find(e => e.id === state.form.editingId);
@@ -2689,6 +3533,8 @@
             ex.memo = memo;
             ex.taskA = state.form.taskA;
             ex.taskB = state.form.taskB;
+            sbUpsertExam(ex);
+            logAudit('UPDATE_EXAM', 'EXAM', ex.id, `[${cuisine}] ${date} · ${venue} 수정 (${tAName} + ${tBName})`);
           }
           state.form.editingId = null;
           state.form.taskA = null;
@@ -2696,7 +3542,7 @@
           state.form.memo = '';
           showToast('시험일정 및 선정 과제가 수정되었습니다.', 'ok');
         } else {
-          state.exams.push({
+          const newEx = {
             id: 'EX-' + Date.now(),
             cuisine,
             date,
@@ -2706,8 +3552,10 @@
             memo,
             taskA: state.form.taskA,
             taskB: state.form.taskB
-          });
-          // Clear selected tasks for next quick entry, keep cuisine/date/venue handy
+          };
+          state.exams.push(newEx);
+          sbUpsertExam(newEx);
+          logAudit('CREATE_EXAM', 'EXAM', newEx.id, `[${cuisine}] ${date} · ${venue} 등록 (${tAName} + ${tBName}, ${candidates}명)`);
           state.form.taskA = null;
           state.form.taskB = null;
           state.form.memo = '';
@@ -2720,9 +3568,13 @@
       function loadExamIntoForm(examId) {
         const ex = state.exams.find(e => e.id === examId);
         if (!ex) return;
+        if (!canAccessCuisine(ex.cuisine)) {
+          showToast(`${ex.cuisine} 종목 수정 권한이 없습니다.`, 'err');
+          return;
+        }
         state.activeTab = 'input';
         document.querySelectorAll('.tab-btn').forEach(b => b.dataset.active = (b.dataset.tab === 'input') ? 'true' : 'false');
-        ['input', 'analytics', 'materials', 'master'].forEach(t => document.getElementById('view-' + t).classList.toggle('hidden', t !== 'input'));
+        ['input', 'analytics', 'materials', 'master', 'admin'].forEach(t => document.getElementById('view-' + t).classList.toggle('hidden', t !== 'input'));
 
         state.form.editingId = ex.id;
         state.form.cuisine = ex.cuisine;
@@ -2743,6 +3595,7 @@
 
       // ---- Task & BOM Modal ----
       function openTaskModal(taskId = null) {
+        if (!isAdmin()) { showToast('과제 기준정보 편집은 관리자 권한이 필요합니다.', 'err'); return; }
         state.editingTaskId = taskId;
         const cuisine = state.filters.masterCuisine;
         const list = state.tasksByCuisine[cuisine] || [];
@@ -2780,6 +3633,7 @@
       }
 
       function saveTaskModal() {
+        if (!isAdmin()) { showToast('관리자 권한이 필요합니다.', 'err'); return; }
         const cuisine = state.filters.masterCuisine;
         const code = document.getElementById('tmCode').value.trim();
         const name = document.getElementById('tmName').value.trim();
@@ -2802,15 +3656,21 @@
         });
 
         const list = state.tasksByCuisine[cuisine];
+        let savedTask = null;
         if (state.editingTaskId) {
           const t = list.find(x => x.id === state.editingTaskId);
-          if (t) { t.code = code; t.name = name; t.category = category; t.duration = duration; t.difficulty = difficulty; t.materials = materials; }
+          if (t) { t.code = code; t.name = name; t.category = category; t.duration = duration; t.difficulty = difficulty; t.materials = materials; savedTask = t; }
         } else {
           const newId = cuisine.slice(0, 1) + Date.now();
-          list.push({ id: newId, code, name, category, duration, difficulty, active: true, materials });
+          savedTask = { id: newId, code, name, category, duration, difficulty, active: true, materials };
+          list.push(savedTask);
           state.filters.selectedMasterTaskId = newId;
         }
         saveState();
+        if (savedTask) {
+          sbUpsertTasks(cuisine, [savedTask]);
+          logAudit(state.editingTaskId ? 'UPDATE_TASK' : 'CREATE_TASK', 'TASK', savedTask.id, `[${cuisine}] ${code}. ${name} 기준정보 저장`);
+        }
         document.getElementById('taskModal').classList.add('hidden');
         renderAll();
         showToast(`[${cuisine}] ${code}. ${name} 기준정보가 저장되었습니다.`, 'ok');
@@ -3160,28 +4020,178 @@
       }
 
       // ============================================================
-      // 9. EVENT LISTENERS
+      // 9. EVENT LISTENERS (AUTH + APP + ADMIN)
       // ============================================================
       function switchTab(tabName) {
+        if (tabName === 'admin' && !isAdmin()) return;
         state.activeTab = tabName;
         document.querySelectorAll('.tab-btn').forEach(b => b.dataset.active = (b.dataset.tab === state.activeTab) ? 'true' : 'false');
-        ['input', 'analytics', 'materials', 'master'].forEach(t => document.getElementById('view-' + t).classList.toggle('hidden', t !== state.activeTab));
+        ['input', 'analytics', 'materials', 'master', 'admin'].forEach(t => document.getElementById('view-' + t).classList.toggle('hidden', t !== state.activeTab));
         renderAll();
       }
 
+      async function handleLoginSubmit(email, password) {
+        const errBox = document.getElementById('loginErrorBox');
+        const btn = document.getElementById('btnLoginSubmit');
+        errBox.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = '로그인 확인 중...';
+
+        try {
+          if (auth.mode === 'supabase') {
+            await sbSignIn(email, password);
+          } else {
+            // Local trial auth with 5-attempt lockout
+            const u = auth.localUsers.find(x => x.email.toLowerCase() === email.toLowerCase());
+            if (!u) throw new Error('이메일 또는 비밀번호가 올바르지 않습니다.');
+            if (u.status !== 'ACTIVE') throw new Error('비활성화된 계정입니다. 관리자에게 문의하세요.');
+            if (u.locked_until && Date.now() < u.locked_until) {
+              const mins = Math.ceil((u.locked_until - Date.now()) / 60000);
+              throw new Error(`연속 로그인 실패로 계정이 잠겼습니다. 약 ${mins}분 후 다시 시도하세요.`);
+            }
+            if (u.password !== password) {
+              u.failed_count = (u.failed_count || 0) + 1;
+              if (u.failed_count >= 5) {
+                u.locked_until = Date.now() + 15 * 60 * 1000;
+                u.failed_count = 0;
+                saveLocalAuthStore();
+                throw new Error('5회 연속 로그인 실패로 15분간 계정이 잠겼습니다.');
+              }
+              saveLocalAuthStore();
+              throw new Error(`이메일 또는 비밀번호가 올바르지 않습니다. (실패 ${u.failed_count}/5)`);
+            }
+            u.failed_count = 0;
+            u.locked_until = 0;
+            u.last_login_at = new Date().toISOString();
+            auth.user = { id: u.id, email: u.email, name: u.name, role: u.role, allowed_cuisines: [...u.allowed_cuisines], status: u.status };
+            saveLocalAuthStore();
+            saveActiveSession();
+            logAudit('LOGIN', 'USER', u.id, `${u.name}(${u.role}) 로컬 로그인`);
+          }
+
+          startIdleTimer();
+          document.getElementById('loginPassword').value = '';
+          renderAll();
+          showToast(`${auth.user.name} (${auth.user.role === 'ADMIN' ? '관리자' : '선정자'})님 환영합니다.`, 'ok');
+        } catch (err) {
+          errBox.textContent = err.message || '로그인에 실패했습니다.';
+          errBox.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '로그인';
+        }
+      }
+
+      async function updateUserAccountField(userId, patch) {
+        if (!isAdmin()) return;
+        if (auth.mode === 'supabase') {
+          try {
+            await sbRequest(`/rest/v1/user_profiles?id=eq.${encodeURIComponent(userId)}`, {
+              method: 'PATCH',
+              body: Object.assign({ updated_at: new Date().toISOString() }, patch)
+            });
+            const u = auth.cloudUsers.find(x => x.id === userId);
+            if (u) Object.assign(u, patch);
+            logAudit('UPDATE_USER', 'USER', userId, `계정 권한 변경: ${JSON.stringify(patch)}`);
+            renderAdminTab();
+            showToast('사용자 권한이 Supabase에 저장되었습니다.', 'ok');
+          } catch (e) {
+            showToast('권한 저장 실패: ' + e.message, 'err');
+          }
+        } else {
+          const u = auth.localUsers.find(x => x.id === userId);
+          if (!u) return;
+          Object.assign(u, patch);
+          if (patch.status === 'ACTIVE') { u.failed_count = 0; u.locked_until = 0; }
+          saveLocalAuthStore();
+          logAudit('UPDATE_USER', 'USER', userId, `${u.name} 권한 변경 (${u.role}, ${u.allowed_cuisines.join('/')}, ${u.status})`);
+          renderAdminTab();
+          showToast(`"${u.name}" 권한이 변경되었습니다.`, 'ok');
+        }
+      }
+
       function bindEvents() {
+        // ---- AUTH GATE EVENTS ----
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const email = document.getElementById('loginEmail').value.trim();
+          const pw = document.getElementById('loginPassword').value;
+          if (!email || !pw) return;
+          handleLoginSubmit(email, pw);
+        });
+
+        document.getElementById('btnTogglePw').addEventListener('click', () => {
+          const inp = document.getElementById('loginPassword');
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          document.getElementById('btnTogglePw').textContent = show ? '숨김' : '표시';
+        });
+
+        document.getElementById('btnDemoAdmin').addEventListener('click', () => {
+          document.getElementById('loginEmail').value = 'admin@exam.kr';
+          document.getElementById('loginPassword').value = 'Admin1234!';
+          handleLoginSubmit('admin@exam.kr', 'Admin1234!');
+        });
+        document.getElementById('btnDemoSelector').addEventListener('click', () => {
+          document.getElementById('loginEmail').value = 'selector@exam.kr';
+          document.getElementById('loginPassword').value = 'Select1234!';
+          handleLoginSubmit('selector@exam.kr', 'Select1234!');
+        });
+
+        document.getElementById('btnToggleSupabaseConfig').addEventListener('click', () => {
+          const panel = document.getElementById('supabaseConfigPanel');
+          const hidden = panel.classList.toggle('hidden');
+          document.getElementById('sbConfigChevron').textContent = hidden ? '열기 ▾' : '접기 ▴';
+        });
+        document.getElementById('btnSaveSupabaseConfig').addEventListener('click', () => {
+          const url = document.getElementById('sbUrlInput').value.trim();
+          const key = document.getElementById('sbAnonKeyInput').value.trim();
+          if (!url.startsWith('https://') || key.length < 20) {
+            showToast('올바른 Supabase Project URL(https://...)과 Anon Key를 입력하세요.', 'err');
+            return;
+          }
+          saveSupabaseConfig(url, key);
+          renderAuthGate();
+          showToast('Supabase 연결 설정이 저장되었습니다. 실운영 계정으로 로그인하세요.', 'ok');
+        });
+        document.getElementById('btnClearSupabaseConfig').addEventListener('click', () => {
+          saveSupabaseConfig('', '');
+          renderAuthGate();
+          showToast('로컬 체험 모드로 전환되었습니다.', 'ok');
+        });
+
+        // Header logout & cloud sync
+        document.getElementById('btnLogout').addEventListener('click', () => performLogout('안전하게 로그아웃되었습니다.'));
+        document.getElementById('btnSyncCloud').addEventListener('click', async () => {
+          try {
+            await sbLoadAllFromCloud();
+            renderAll();
+            showToast('Supabase 최신 데이터를 동기화했습니다.', 'ok');
+          } catch (e) {
+            showToast('동기화 오류: ' + e.message, 'err');
+          }
+        });
+
+        // Reset 30-min idle timer on user activity
+        ['pointerdown', 'keydown', 'scroll'].forEach(ev => {
+          window.addEventListener(ev, () => { if (auth.user) resetIdleTimer(); }, { passive: true });
+        });
+
         // Tabs
         document.querySelectorAll('.tab-btn').forEach(btn => {
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
-        // Year change
+        // Year change (Admin only)
         document.getElementById('yearSelect').addEventListener('change', (e) => {
+          if (!isAdmin()) return;
           const y = Number(e.target.value);
           state.year = y;
           state.exams.forEach(ex => { ex.date = `${y}${ex.date.slice(4)}`; });
           if (state.form.date) state.form.date = `${y}${state.form.date.slice(4)}`;
           saveState();
+          sbSyncSettings();
+          logAudit('UPDATE_RULE', 'RULE', 'YEAR', `운영 연도 ${y}년으로 전환`);
           renderAll();
           showToast(`${y}년 운영 일정으로 전환되었습니다.`, 'ok');
         });
@@ -3226,21 +4236,50 @@
           }
         });
 
-        // Rules panel
+        // Rules panel (Admin write only)
         document.getElementById('btnToggleRulesPanel').addEventListener('click', () => {
           document.getElementById('rulesPanelBody').classList.toggle('hidden');
         });
-        document.getElementById('ruleCooldown').addEventListener('input', (e) => { state.rules.cooldown = Number(e.target.value); saveState(); renderAll(); });
-        document.getElementById('ruleCooldownScope').addEventListener('change', (e) => { state.rules.cooldownScope = e.target.value; saveState(); renderAll(); });
-        document.getElementById('ruleMaxMinutes').addEventListener('change', (e) => { state.rules.maxMinutes = Math.max(30, Number(e.target.value) || 70); saveState(); renderAll(); });
+        document.getElementById('ruleCooldown').addEventListener('input', (e) => {
+          if (!isAdmin()) return;
+          state.rules.cooldown = Number(e.target.value);
+          saveState(); sbSyncSettings();
+          logAudit('UPDATE_RULE', 'RULE', 'cooldown', `인접 금지 간격 ${state.rules.cooldown}회차 변경`);
+          renderAll();
+        });
+        document.getElementById('ruleCooldownScope').addEventListener('change', (e) => {
+          if (!isAdmin()) return;
+          state.rules.cooldownScope = e.target.value;
+          saveState(); sbSyncSettings();
+          logAudit('UPDATE_RULE', 'RULE', 'scope', `인접 검증 범위 ${state.rules.cooldownScope === 'venue' ? '시험장별' : '전체시험장'} 변경`);
+          renderAll();
+        });
+        document.getElementById('ruleMaxMinutes').addEventListener('change', (e) => {
+          if (!isAdmin()) return;
+          state.rules.maxMinutes = Math.max(30, Number(e.target.value) || 70);
+          saveState(); sbSyncSettings();
+          logAudit('UPDATE_RULE', 'RULE', 'maxMinutes', `합산 제한시간 ${state.rules.maxMinutes}분 변경`);
+          renderAll();
+        });
         [['ruleUniquePair', 'uniquePair'], ['ruleDiffCategory', 'diffCategory'], ['ruleUseMaxTime', 'useMaxTime']].forEach(([id, key]) => {
-          document.getElementById(id).addEventListener('click', () => { state.rules[key] = !state.rules[key]; saveState(); renderAll(); });
+          document.getElementById(id).addEventListener('click', () => {
+            if (!isAdmin()) return;
+            state.rules[key] = !state.rules[key];
+            saveState(); sbSyncSettings();
+            logAudit('UPDATE_RULE', 'RULE', key, `선정 규칙 ${key} → ${state.rules[key] ? '사용' : '해제'}`);
+            renderAll();
+          });
         });
 
         // Schedule list controls
         document.getElementById('btnAutoFixCuisine').addEventListener('click', () => {
-          const targetCuisines = state.filters.listCuisine === 'all' ? CUISINES : [state.filters.listCuisine];
-          targetCuisines.forEach(c => autoScheduleForCuisine(c, false, false));
+          const allowed = getAllowedCuisines();
+          const targetCuisines = state.filters.listCuisine === 'all' ? allowed : [state.filters.listCuisine].filter(c => allowed.includes(c));
+          targetCuisines.forEach(c => {
+            autoScheduleForCuisine(c, false, false);
+            state.exams.filter(ex => ex.cuisine === c).forEach(ex => sbUpsertExam(ex));
+          });
+          logAudit('AUTO_FIX', 'EXAM', targetCuisines.join(','), `${targetCuisines.join('·')} 위반 일정 자동 보정 실행`);
           renderAll();
         });
         document.getElementById('btnExportScheduleCsv').addEventListener('click', exportScheduleCsv);
@@ -3259,11 +4298,11 @@
         document.getElementById('matVenueSelect').addEventListener('change', (e) => { state.filters.matVenue = e.target.value; renderMaterialsTab(); });
         document.getElementById('matPeriodSelect').addEventListener('change', (e) => { state.filters.matPeriod = e.target.value; renderMaterialsTab(); });
         document.getElementById('matSearchInput').addEventListener('input', (e) => { state.filters.matSearch = e.target.value; renderMaterialsTab(); });
-        document.getElementById('matLossRate').addEventListener('input', (e) => { state.lossRate = Number(e.target.value); saveState(); renderKPIs(); renderMaterialsTab(); });
+        document.getElementById('matLossRate').addEventListener('input', (e) => { state.lossRate = Number(e.target.value); saveState(); if (isAdmin()) sbSyncSettings(); renderKPIs(); renderMaterialsTab(); });
         document.getElementById('matDaySelect').addEventListener('change', (e) => { state.filters.matDayId = e.target.value; renderMaterialsTab(); });
         document.getElementById('btnExportMaterialCsv').addEventListener('click', exportMaterialCsv);
         document.getElementById('btnJumpToTaskMaterials').addEventListener('click', () => {
-          if (state.filters.matCuisine !== 'all') state.filters.masterCuisine = state.filters.matCuisine;
+          if (state.filters.matCuisine !== 'all' && canAccessCuisine(state.filters.matCuisine)) state.filters.masterCuisine = state.filters.matCuisine;
           switchTab('master');
         });
 
@@ -3273,12 +4312,12 @@
         document.getElementById('btnAddTask').addEventListener('click', () => openTaskModal(null));
         document.getElementById('btnExportTasksCsvQuick').addEventListener('click', () => exportTasksCsv(state.filters.masterCuisine));
         document.getElementById('inputImportTasksQuick').addEventListener('change', (e) => {
+          if (!isAdmin()) return;
           const f = e.target.files?.[0];
           if (f) handleTasksFileImport(f, 'merge');
           e.target.value = '';
         });
 
-        // Auto-fill unit & price when choosing a known ingredient name
         document.getElementById('qmName').addEventListener('input', (e) => {
           const info = getKnownIngredientsMap().get(e.target.value.trim());
           if (info) {
@@ -3295,8 +4334,9 @@
         });
         document.getElementById('btnCopyFromTask').addEventListener('click', copyMaterialsFromAnotherTask);
 
-        // Inline edits on selected task's material table
+        // Inline edits on selected task's material table (Admin only)
         document.getElementById('masterDetailMatBody').addEventListener('change', (e) => {
+          if (!isAdmin()) return;
           const el = e.target.closest('[data-mat-field]');
           if (!el) return;
           const task = getSelectedMasterTask();
@@ -3312,15 +4352,84 @@
             row[field] = el.value.trim();
           }
           saveState();
+          sbUpsertTasks(state.filters.masterCuisine, [task]);
+          logAudit('UPDATE_MATERIAL', 'TASK', task.id, `${task.name} 재료 "${row.name}" 수정`);
           renderKPIs();
           renderMasterTab();
         });
+
+        // ---- TAB 5 ADMIN EVENTS ----
+        document.getElementById('btnSeedSupabaseDb').addEventListener('click', sbSeedInitialData);
+        document.getElementById('btnRefreshAdminUsers').addEventListener('click', async () => {
+          if (auth.mode === 'supabase') {
+            try { await sbLoadAllFromCloud(); showToast('최신 계정 및 감사 로그를 불러왔습니다.', 'ok'); }
+            catch (e) { showToast('새로고침 오류: ' + e.message, 'err'); }
+          }
+          renderAdminTab();
+        });
+
+        document.getElementById('btnAddLocalUser').addEventListener('click', () => {
+          if (!isAdmin() || auth.mode === 'supabase') return;
+          const email = document.getElementById('newUserEmail').value.trim();
+          const name = document.getElementById('newUserName').value.trim();
+          const password = document.getElementById('newUserPassword').value;
+          const role = document.getElementById('newUserRole').value;
+          if (!email || !name || !password) { showToast('이메일, 이름, 비밀번호를 모두 입력하세요.', 'err'); return; }
+          if (auth.localUsers.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+            showToast('이미 존재하는 이메일입니다.', 'err'); return;
+          }
+          const newUser = {
+            id: 'local-' + Date.now(), email, name, password, role,
+            allowed_cuisines: ['한식', '양식', '중식'], status: 'ACTIVE',
+            failed_count: 0, locked_until: 0, last_login_at: null
+          };
+          auth.localUsers.push(newUser);
+          saveLocalAuthStore();
+          logAudit('CREATE_USER', 'USER', newUser.id, `로컬 계정 등록: ${name}(${email}, ${role})`);
+          document.getElementById('newUserEmail').value = '';
+          document.getElementById('newUserName').value = '';
+          renderAdminTab();
+          showToast(`"${name}" 계정이 등록되었습니다.`, 'ok');
+        });
+
+        document.getElementById('adminUsersTableBody').addEventListener('change', (e) => {
+          if (!isAdmin()) return;
+          const roleSel = e.target.closest('[data-user-role]');
+          if (roleSel) {
+            const uid = roleSel.dataset.userRole;
+            const role = roleSel.value;
+            const patch = role === 'ADMIN' ? { role, allowed_cuisines: [...CUISINES] } : { role };
+            updateUserAccountField(uid, patch);
+            return;
+          }
+          const stSel = e.target.closest('[data-user-status]');
+          if (stSel) {
+            updateUserAccountField(stSel.dataset.userStatus, { status: stSel.value });
+            return;
+          }
+          const cChk = e.target.closest('[data-user-cuisine]');
+          if (cChk) {
+            const uid = cChk.dataset.userCuisine;
+            const checked = Array.from(document.querySelectorAll(`[data-user-cuisine="${uid}"]:checked`)).map(el => el.value);
+            if (checked.length === 0) {
+              cChk.checked = true;
+              showToast('선정자는 최소 1개 이상의 종목 권한이 필요합니다.', 'warn');
+              return;
+            }
+            updateUserAccountField(uid, { allowed_cuisines: checked });
+          }
+        });
+
+        document.getElementById('auditActionFilter').addEventListener('change', renderAuditLogsTable);
+        document.getElementById('auditSearchInput').addEventListener('input', renderAuditLogsTable);
+        document.getElementById('btnExportAuditCsv').addEventListener('click', exportAuditCsv);
 
         // Delegated clicks inside #app
         document.getElementById('app').addEventListener('click', (e) => {
           const cBtn = e.target.closest('[data-pick-cuisine]');
           if (cBtn) {
             const c = cBtn.dataset.pickCuisine;
+            if (!canAccessCuisine(c)) return;
             if (state.form.cuisine !== c) {
               state.form.cuisine = c;
               state.form.taskA = null;
@@ -3357,9 +4466,13 @@
             const id = actBtn.dataset.id;
             if (act === 'load-edit') loadExamIntoForm(id);
             else if (act === 'delete-exam') {
+              const target = state.exams.find(x => x.id === id);
+              if (target && !canAccessCuisine(target.cuisine)) { showToast('해당 종목 삭제 권한이 없습니다.', 'err'); return; }
               state.exams = state.exams.filter(x => x.id !== id);
               if (state.form.editingId === id) state.form.editingId = null;
               saveState();
+              sbDeleteExam(id);
+              if (target) logAudit('DELETE_EXAM', 'EXAM', id, `[${target.cuisine}] ${target.date} · ${target.venue} 일정 삭제`);
               renderAll();
               showToast('시험 일정이 삭제되었습니다.', 'warn');
             } else if (act === 'prefill-date') {
@@ -3370,18 +4483,28 @@
               showToast(`${actBtn.dataset.date} 날짜가 입력 폼에 설정되었습니다.`, 'ok');
             } else if (act === 'edit-task') openTaskModal(id);
             else if (act === 'toggle-task-active') {
+              if (!isAdmin()) return;
               const t = (state.tasksByCuisine[state.filters.masterCuisine] || []).find(x => x.id === id);
-              if (t) { t.active = !t.active; saveState(); renderAll(); }
+              if (t) {
+                t.active = !t.active;
+                saveState();
+                sbUpsertTasks(state.filters.masterCuisine, [t]);
+                logAudit('UPDATE_TASK', 'TASK', t.id, `${t.name} 선정풀 ${t.active ? '활성화' : '비활성화'}`);
+                renderAll();
+              }
             }
             return;
           }
 
           const delMatBtn = e.target.closest('[data-del-mat-idx]');
           if (delMatBtn) {
+            if (!isAdmin()) return;
             const task = getSelectedMasterTask();
             if (task && Array.isArray(task.materials)) {
               const removed = task.materials.splice(Number(delMatBtn.dataset.delMatIdx), 1)[0];
               saveState();
+              sbUpsertTasks(state.filters.masterCuisine, [task]);
+              if (removed) logAudit('UPDATE_MATERIAL', 'TASK', task.id, `${task.name} 재료 "${removed.name}" 삭제`);
               renderKPIs();
               renderMasterTab();
               if (removed) showToast(`"${removed.name}" 재료가 삭제되었습니다.`, 'warn');
@@ -3400,13 +4523,13 @@
           if (calBtn) { state.calendarMonth = Number(calBtn.dataset.calMonth); renderScheduleCalendar(); return; }
 
           const anC = e.target.closest('[data-analytics-cuisine]');
-          if (anC) { state.filters.analyticsCuisine = anC.dataset.analyticsCuisine; renderAnalyticsTab(); return; }
+          if (anC && canAccessCuisine(anC.dataset.analyticsCuisine)) { state.filters.analyticsCuisine = anC.dataset.analyticsCuisine; renderAnalyticsTab(); return; }
 
           const barG = e.target.closest('[data-select-task]');
           if (barG) { state.filters.selectedTaskId = barG.dataset.selectTask; renderAnalyticsTab(); return; }
 
           const mC = e.target.closest('[data-master-cuisine]');
-          if (mC) {
+          if (mC && canAccessCuisine(mC.dataset.masterCuisine)) {
             state.filters.masterCuisine = mC.dataset.masterCuisine;
             state.filters.masterCat = 'all';
             state.filters.selectedMasterTaskId = (state.tasksByCuisine[state.filters.masterCuisine] || [])[0]?.id || '';
@@ -3422,8 +4545,10 @@
         document.getElementById('btnAddBomRow').addEventListener('click', () => appendBomRow());
         document.getElementById('btnSaveTaskModal').addEventListener('click', saveTaskModal);
         document.getElementById('btnDeleteTaskInModal').addEventListener('click', () => {
+          if (!isAdmin()) return;
           const c = state.filters.masterCuisine;
           const delId = state.editingTaskId;
+          const target = (state.tasksByCuisine[c] || []).find(t => t.id === delId);
           state.tasksByCuisine[c] = state.tasksByCuisine[c].filter(t => t.id !== delId);
           state.exams.forEach(ex => {
             if (ex.cuisine === c) {
@@ -3433,60 +4558,69 @@
           });
           if (state.filters.selectedMasterTaskId === delId) state.filters.selectedMasterTaskId = '';
           saveState();
+          sbDeleteTask(delId);
+          if (target) logAudit('DELETE_TASK', 'TASK', delId, `[${c}] ${target.code}.${target.name} 삭제`);
           closeTM();
           renderAll();
           showToast('과제가 삭제되었습니다.', 'warn');
         });
 
-        // Data / Venue / Task Backup Modal events
+        // Data / Venue / Task Backup Modal events (Admin only)
         const dm = document.getElementById('dataModal');
         document.getElementById('btnOpenDataModal').addEventListener('click', () => {
+          if (!isAdmin()) return;
           renderVenueManageList();
           document.getElementById('taskImportFeedback').classList.add('hidden');
           dm.classList.remove('hidden');
         });
         document.getElementById('btnCloseDataModal').addEventListener('click', () => dm.classList.add('hidden'));
         document.getElementById('btnAddVenue').addEventListener('click', () => {
+          if (!isAdmin()) return;
           const val = document.getElementById('newVenueName').value.trim();
           if (!val) return;
           if (!state.venues.includes(val)) state.venues.push(val);
           document.getElementById('newVenueName').value = '';
-          saveState();
+          saveState(); sbSyncSettings();
+          logAudit('UPDATE_RULE', 'RULE', 'venue', `시험장 추가: ${val}`);
           renderVenueManageList();
           renderAll();
           showToast(`"${val}" 시험장이 추가되었습니다.`, 'ok');
         });
         document.getElementById('venueManageList').addEventListener('click', (e) => {
+          if (!isAdmin()) return;
           const b = e.target.closest('[data-del-venue]');
           if (!b) return;
-          state.venues.splice(Number(b.dataset.delVenue), 1);
-          saveState();
+          const removed = state.venues.splice(Number(b.dataset.delVenue), 1)[0];
+          saveState(); sbSyncSettings();
+          if (removed) logAudit('UPDATE_RULE', 'RULE', 'venue', `시험장 삭제: ${removed}`);
           renderVenueManageList();
           renderAll();
         });
 
-        // Task & Material dedicated backup / upload in modal
-        document.getElementById('btnExportTasksCsv').addEventListener('click', () => {
-          exportTasksCsv(document.getElementById('taskBackupScope').value);
-        });
-        document.getElementById('btnExportTasksJson').addEventListener('click', () => {
-          exportTasksJson(document.getElementById('taskBackupScope').value);
-        });
+        document.getElementById('btnExportTasksCsv').addEventListener('click', () => exportTasksCsv(document.getElementById('taskBackupScope').value));
+        document.getElementById('btnExportTasksJson').addEventListener('click', () => exportTasksJson(document.getElementById('taskBackupScope').value));
         document.getElementById('btnDownloadTaskTemplateCsv').addEventListener('click', downloadTaskTemplateCsv);
         document.getElementById('inputImportTasksFile').addEventListener('change', (e) => {
+          if (!isAdmin()) return;
           const f = e.target.files?.[0];
           const mode = document.getElementById('taskImportMode').value;
           const fb = document.getElementById('taskImportFeedback');
-          if (f) handleTasksFileImport(f, mode, fb);
+          if (f) {
+            handleTasksFileImport(f, mode, fb);
+            setTimeout(() => {
+              CUISINES.forEach(c => sbUpsertTasks(c, state.tasksByCuisine[c] || []));
+              logAudit('IMPORT_TASKS', 'TASK', f.name, `과제·재료 백업 업로드 (${f.name}, ${mode})`);
+            }, 250);
+          }
           e.target.value = '';
         });
 
-        // Full backup JSON
         document.getElementById('btnExportJson').addEventListener('click', () => {
           const payload = JSON.stringify({ year: state.year, lossRate: state.lossRate, venues: state.venues, rules: state.rules, tasksByCuisine: state.tasksByCuisine, exams: state.exams }, null, 2);
           downloadTextFile(`조리기능사_과제선정_백업_${state.year}.json`, payload, 'application/json;charset=utf-8;');
         });
         document.getElementById('inputImportJson').addEventListener('change', (e) => {
+          if (!isAdmin()) return;
           const file = e.target.files?.[0];
           if (!file) return;
           const reader = new FileReader();
@@ -3501,6 +4635,8 @@
               state.tasksByCuisine = p.tasksByCuisine;
               state.exams = p.exams;
               saveState();
+              if (auth.mode === 'supabase') sbSeedInitialData();
+              logAudit('IMPORT_TASKS', 'TASK', file.name, `전체 JSON 백업 복원 (${file.name})`);
               dm.classList.add('hidden');
               renderAll();
               showToast('전체 백업 데이터를 불러왔습니다.', 'ok');
@@ -3510,6 +4646,7 @@
           e.target.value = '';
         });
         document.getElementById('btnResetSampleData').addEventListener('click', () => {
+          if (!isAdmin()) return;
           initDefaultData(state.year);
           dm.classList.add('hidden');
           renderAll();
@@ -3525,13 +4662,38 @@
       }
 
       // ============================================================
-      // 10. INIT
+      // 10. INIT (Restore session or open Auth Gate)
       // ============================================================
-      if (!loadState()) {
-        initDefaultData(2026);
+      async function boot() {
+        loadSupabaseConfig();
+        loadLocalAuthStore();
+        if (!loadState()) {
+          initDefaultData(2026);
+        }
+        bindEvents();
+
+        // Attempt to restore previous valid session (< 30 min idle)
+        try {
+          const raw = localStorage.getItem(AUTH_SESSION_KEY);
+          if (raw) {
+            const s = JSON.parse(raw);
+            if (s && s.user && s.mode === auth.mode && (Date.now() - (s.savedAt || 0)) < IDLE_TIMEOUT_SEC * 1000) {
+              auth.user = s.user;
+              auth.accessToken = s.accessToken || null;
+              auth.refreshToken = s.refreshToken || null;
+              if (auth.mode === 'supabase' && auth.accessToken) {
+                try { await sbLoadAllFromCloud(); }
+                catch (e) { auth.user = null; auth.accessToken = null; saveActiveSession(); }
+              }
+              if (auth.user) startIdleTimer();
+            }
+          }
+        } catch (e) {}
+
+        renderAll();
       }
-      bindEvents();
-      renderAll();
+
+      boot();
     })();
   </script>
 </body>
